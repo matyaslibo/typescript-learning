@@ -1,0 +1,104 @@
+// Phaser poskytuje herní scénu, grafické objekty a typy konfigurace hry.
+import Phaser from "phaser";
+
+// trida robota s vlastnosti body (ve Phaseru obdelnik), robot muze menit barvu, velikost, rotaci a polohu
+
+// funkce create vytvari konkretni instanci robota a nastavuje ovladani klavesami
+
+// config nastavuje parametry a nastaveni hry
+
+// new Phaser.Game(config) vytvari hru s nastavenim z config
+
+class Robot {
+
+  body: Phaser.GameObjects.Rectangle;
+
+  constructor(scene: Phaser.Scene, x: number, y: number, size: number, color: number) {
+    this.body = scene.add.rectangle(x, y, size, size, color);
+  }
+
+  move(dx: number, dy: number): void {
+    this.body.x += dx;
+    this.body.y += dy;
+  }
+
+  rotate(angle: number): void {
+    this.body.angle += angle;
+  }
+
+  changeColor(color: number): void {
+    this.body.setFillStyle(color);
+  }
+
+  changeScale(scale: number): void {
+    this.body.setScale(this.body.scaleX + scale, this.body.scaleY + scale);
+  }
+
+  teleport(x: number, y: number): void {
+    this.body.setPosition(x, y);
+  }
+
+  show(): void {
+    this.body.setVisible(true);
+  }
+
+  hide(): void {
+    this.body.setVisible(false);
+  }
+
+  reset(x: number, y: number, color: number): void {
+    this.body.setPosition(x, y);
+    this.body.setVisible(true);
+    this.body.setScale(1);
+    this.body.setFillStyle(color);
+  }
+}
+
+function create(this: Phaser.Scene): void {
+
+  const robot1 = new Robot(this, 600, 225, 60, 0x66ff66);
+  const robot2 = new Robot(this, 200, 225, 60, 0x6666ff);
+  
+  this.add.text(16, 16, "Arrows: Move | R: Rotate | C: Colors | T: Teleport | H: Hide | S: Show | X: Change\nG: Reset", {fontSize: "15px"});     
+
+  // robot1 controls
+  this.input.keyboard?.on("keydown-LEFT", () => robot1.move(-20, 0));
+  this.input.keyboard?.on("keydown-RIGHT", () => robot1.move(20, 0));
+  this.input.keyboard?.on("keydown-UP", () => robot1.move(0, -20));
+  this.input.keyboard?.on("keydown-DOWN", () => robot1.move(0, 20));
+
+  this.input.keyboard?.on("keydown-R", () => robot1.rotate(45));
+  this.input.keyboard?.on("keydown-C", () => robot1.changeColor(0xffffff));
+  this.input.keyboard?.on("keydown-T", () => robot1.teleport(400 , 225));
+  this.input.keyboard?.on("keydown-X", () => robot1.changeScale(0.5))
+  
+  this.input.keyboard?.on("keydown-S", () => robot1.show());
+  this.input.keyboard?.on("keydown-H", () => robot1.hide());
+  this.input.keyboard?.on("keydown-G", () => robot1.reset(600, 225, 0x66ff66));
+
+
+
+  // robot2 controls
+  this.input.keyboard?.on("keydown-A", () => robot2.move(-20, 0));
+  this.input.keyboard?.on("keydown-D", () => robot2.move(20, 0));
+  this.input.keyboard?.on("keydown-W", () => robot2.move(0, -20));
+  this.input.keyboard?.on("keydown-S", () => robot2.move(0, 20));
+
+  this.input.keyboard?.on("keydown-R", () => robot2.rotate(45));
+  this.input.keyboard?.on("keydown-C", () => robot2.changeColor(0xffffff));
+  this.input.keyboard?.on("keydown-T", () => robot2.teleport(400 , 225));
+  
+  this.input.keyboard?.on("keydown-S", () => robot2.show());
+  this.input.keyboard?.on("keydown-H", () => robot2.hide());
+  this.input.keyboard?.on("keydown-G", () => robot2.reset(200, 225, 0x6666ff));
+}
+
+const config: Phaser.Types.Core.GameConfig = {
+  type: Phaser.AUTO,
+  width: 800, height: 450, parent: "game",
+  backgroundColor: "#999999",
+  scene: { create },
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }
+};
+
+new Phaser.Game(config);
